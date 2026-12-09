@@ -1,0 +1,23 @@
+{
+  "name": "scam-message-detector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "On-device scam message detector (Arabic and English): rules plus a small Naive Bayes classifier that explains why a message looks suspicious",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "node --test \"tests/*.test.ts\"",
+    "eval": "node scripts/evaluate.ts",
+    "start": "npm run build && python3 -m http.server 8080",
+    "e2e": "npm run build && node e2e/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
+  }
+}

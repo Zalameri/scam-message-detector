@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>كاشف رسائل الاحتيال</title>
+  <meta name="description" content="الصق رسالة SMS أو واتساب واعرف إذا كانت احتيالًا ولماذا. الفحص يتم على جوالك ولا تُرسل الرسالة لأي مكان.">
+  <meta name="theme-color" content="#0f3d3e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1 id="title">كاشف رسائل الاحتيال</h1>
+    <button id="lang" class="ghost" type="button" aria-label="Switch language">EN</button>
+  </header>
+  <main>
+    <section class="card">
+      <label for="msg" id="msg-label">الصق الرسالة هنا</label>
+      <textarea id="msg" rows="5" autocomplete="off" spellcheck="false"></textarea>
+      <div class="actions">
+        <button id="check" class="primary" type="button">افحص الرسالة</button>
+        <button id="paste" type="button">لصق</button>
+        <button id="clear" type="button">مسح</button>
+      </div>
+      <p id="samples-label" class="hint">أو جرّب مثالًا:</p>
+      <div id="samples" class="chips"></div>
+    </section>
+    <section id="result" aria-live="polite" tabindex="-1"></section>
+    <p id="privacy" class="privacy"></p>
+  </main>
+  <noscript>يحتاج التطبيق إلى تفعيل جافاسكربت.</noscript>
+  <script type="module" src="dist/app.js"></script>
+</body>
+</html>

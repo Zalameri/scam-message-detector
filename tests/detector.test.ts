@@ -1,0 +1,140 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { detectLang, normalize, tokenize } from '../src/lib/normalize.ts';
+import { analyzeUrl, extractUrls } from '../src/lib/urls.ts';
+import { matchRule, RULES } from '../src/lib/rules.ts';
+import { predict, train } from '../src/lib/bayes.ts';
+import { analyze } from '../src/lib/analyze.ts';
+import { SAMPLES } from '../src/data/samples.ts';
+import { TRAINING } from '../src/data/training.ts';
+import { HOLDOUT } from './holdout.ts';
+
+test('normalize: Arabic variants and digits become one simple form', () => {
+  assert.equal(normalize('إِيقَاف حِسَابِكَ'), 'ايقاف حسابك');
+  assert.equal(normalize('ٱلرَّمز ٤٨٢٩١٣'), 'الرمز 482913');
+  assert.equal(normalize('مدرسـة  أحمد'), 'مدرسه احمد');
+  assert.equal(normalize('  Hello   WORLD '), 'hello world');
+});
+
+test('detectLang picks the dominant script', () => {
+  assert.equal(detectLang('مرحبا بك'), 'ar');
+  assert.equal(detectLang('Your code is 1234'), 'en');
+});
+
+test('tokenize replaces links and long numbers with placeholders', () => {
+  const t = tokenize('Pay at http://x-bank.top/a now, code 482913');
+  assert.ok(t.includes('urltoken'));
+  assert.ok(t.includes('numtoken'));
+  assert.ok(!t.some((w) => w.includes('482913')));
+});
+
+test('extractUrls finds scheme links, bare domains and short links, and ignores plain words', () => {
+  const urls = extractUrls('Visit https://a.example.com/x?y=1, or bit.ly/abc and secure-login.top. Nothing e.g. here');
+  assert.deepEqual(urls, ['https://a.example.com/x?y=1', 'bit.ly/abc', 'secure-login.top']);
+  assert.deepEqual(extractUrls('مرحبا كيف حالك'), []);
+});
+
+test('analyzeUrl flags classic tricks', () => {
+  assert.ok(analyzeUrl('bit.ly/3x').flags.includes('shortener'));
+  assert.ok(analyzeUrl('http://192.168.1.5/login').flags.includes('ip-host'));
+  assert.ok(analyzeUrl('https://xn--pple-43d.com').flags.includes('punycode'));
+  assert.ok(analyzeUrl('https://absher.sa@evil.top/x').flags.includes('userinfo'));
+  assert.ok(analyzeUrl('https://evil.top').flags.includes('odd-tld'));
+  assert.ok(analyzeUrl('http://a.example.com').flags.includes('plain-http'));
+});
+
+test('analyzeUrl: brand lookalike is flagged, the real domain is not', () => {
+  const fake = analyzeUrl('https://absher-verify.top/login');
+  assert.ok(fake.flags.includes('lookalike'));
+  assert.equal(fake.brand, 'absher');
+  assert.ok(!analyzeUrl('https://www.absher.sa/portal').flags.includes('lookalike'));
+  assert.ok(!analyzeUrl('https://my.alrajhibank.com.sa').flags.includes('lookalike'));
+  assert.ok(analyzeUrl('https://alrajhibank.com.sa.evil.top').flags.includes('lookalike'));
+});
+
+test('rules: Latin phrases match whole words only', () => {
+  const urgency = RULES.find((r) => r.id === 'impersonation')!;
+  assert.equal(matchRule(urgency, normalize('Please define the term')), null); // "fine" inside "define"
+  assert.ok(matchRule(urgency, normalize('You have an unpaid fine')));
+  const arabic = RULES.find((r) => r.id === 'account-threat')!;
+  assert.ok(matchRule(arabic, normalize('سيتم إيقاف حسابك اليوم')));
+});
+
+test('naive bayes: learns from a toy set and unknown words say nothing', () => {
+  const m = train([
+    { text: 'win prize now', scam: true }, { text: 'win money prize', scam: true },
+    { text: 'lunch at noon', scam: false }, { text: 'see you at lunch', scam: false },
+  ]);
+  assert.ok(predict(m, 'win a prize').probability > 0.7);
+  assert.ok(predict(m, 'lunch tomorrow').probability < 0.3);
+  assert.equal(predict(m, 'zzzz qqqq').probability, 0.5);
+  assert.equal(predict(train([]), 'anything').probability, 0.5);
+});
+
+test('analyze: bank phishing message is "danger" with the main reasons', () => {
+  const a = analyze(SAMPLES.find((s) => s.id === 'bank')!.text);
+  assert.equal(a.level, 'danger');
+  const ids = a.reasons.map((r) => r.id);
+  for (const id of ['account-threat', 'urgency', 'link-lookalike', 'link-odd-tld']) assert.ok(ids.includes(id), id);
+  assert.equal(a.lang, 'ar');
+  assert.ok(a.score >= 60 && a.score <= 100);
+  assert.equal(a.links.length, 1);
+});
+
+test('analyze: a real one-time-code message and a friendly chat stay safe', () => {
+  assert.equal(analyze(SAMPLES.find((s) => s.id === 'otp')!.text).level, 'safe');
+  assert.equal(analyze(SAMPLES.find((s) => s.id === 'friend')!.text).level, 'safe');
+  const otp = analyze('رمز التحقق 123456 لا تشاركه مع أحد');
+  assert.equal(otp.calming.length, 1);
+});
+
+test('analyze: a link alone is only a small signal', () => {
+  const a = analyze('Docs for the course are here: https://www.example.com/notes');
+  assert.equal(a.level, 'safe');
+  assert.ok(a.reasons.some((r) => r.id === 'has-link'));
+});
+
+test('analyze: reasons are sorted by weight and always explain themselves in both languages', () => {
+  const a = analyze('URGENT: your account will be suspended. Verify your account at http://paypal-help.top');
+  for (let i = 1; i < a.reasons.length; i++) assert.ok(a.reasons[i - 1]!.weight >= a.reasons[i]!.weight);
+  for (const r of a.reasons) {
+    assert.ok(r.title.ar && r.title.en && r.why.ar && r.why.en, r.id);
+    assert.ok(r.evidence.length > 0, r.id);
+  }
+  assert.equal(a.level, 'danger');
+});
+
+test('analyze: empty and whitespace text is safe with score 0', () => {
+  for (const t of ['', '   \n ']) {
+    const a = analyze(t);
+    assert.equal(a.level, 'safe');
+    assert.equal(a.score, 0);
+  }
+});
+
+test('analyze: score never exceeds 100 and is stable for repeated input', () => {
+  const t = 'عاجل فورا مبروك فزت اضغط هنا ارسل رمز سيتم ايقاف حسابك bit.ly/x http://1.2.3.4';
+  const a = analyze(t);
+  assert.ok(a.score <= 100);
+  assert.deepEqual(analyze(t), a);
+});
+
+test('training data is balanced enough and has both languages', () => {
+  const scam = TRAINING.filter((e) => e.scam).length;
+  assert.ok(scam > 30 && TRAINING.length - scam > 30);
+  assert.ok(TRAINING.some((e) => detectLang(e.text) === 'en') && TRAINING.some((e) => detectLang(e.text) === 'ar'));
+});
+
+test('held-out messages (not in training): at least 90% classified correctly and no scam missed', () => {
+  const texts = new Set(TRAINING.map((e) => normalize(e.text)));
+  assert.ok(HOLDOUT.every((e) => !texts.has(normalize(e.text))), 'held-out set must not leak into training');
+  let correct = 0;
+  let missed = 0;
+  for (const e of HOLDOUT) {
+    const flagged = analyze(e.text).level !== 'safe';
+    if (flagged === e.scam) correct++;
+    if (e.scam && !flagged) missed++;
+  }
+  assert.ok(correct / HOLDOUT.length >= 0.9, `accuracy ${correct}/${HOLDOUT.length}`);
+  assert.equal(missed, 0);
+});
