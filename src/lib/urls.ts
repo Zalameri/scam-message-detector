@@ -11,6 +11,8 @@ export interface UrlInfo {
   flags: UrlFlag[];
   /** the brand name that the link pretends to be, when flag "lookalike" is set */
   brand?: string;
+  /** true when the host is on a known official domain (a brand domain or EXTRA_OFFICIAL) and no warning flag was raised */
+  official: boolean;
 }
 
 const SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 'cutt.ly', 't.co', 'is.gd', 'rb.gy', 'shorturl.at', 'goo.gl', 'ow.ly', 's.id', 'tiny.cc', 'rebrand.ly', 'bl.ink']);
@@ -41,6 +43,13 @@ export const BRANDS: Record<string, string[]> = {
   amazon: ['amazon.com', 'amazon.sa'],
   dhl: ['dhl.com'],
 };
+
+/** A few well-known meeting/service domains that are not tied to one brand. Hand-written: review before relying on it. */
+const EXTRA_OFFICIAL = ['meet.google.com', 'zoom.us', 'teams.microsoft.com'];
+
+function isOfficialHost(host: string): boolean {
+  return [...Object.values(BRANDS).flat(), ...EXTRA_OFFICIAL].some((d) => onDomain(host, d));
+}
 
 const URL_RE = new RegExp(
   String.raw`(?:https?:\/\/|www\.)[^\s<>"'،]+|(?:[a-z0-9-]+\.)+(?:${COMMON_TLDS.join('|')})(?:\/[^\s<>"'،]*)?(?![a-z0-9-])`,
@@ -90,7 +99,7 @@ export function analyzeUrl(raw: string): UrlInfo {
       break;
     }
   }
-  return { raw, host, flags, brand };
+  return { raw, host, flags, brand, official: flags.length === 0 && isOfficialHost(host) };
 }
 
 export function analyzeUrls(text: string): UrlInfo[] {

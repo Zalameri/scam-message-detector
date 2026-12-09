@@ -61,7 +61,9 @@ export function analyze(text: string, model: Model = getModel()): Analysis {
     }
   }
   // A link on its own is only a small signal; it matters when combined with pressure or threats.
-  if (urls.length > 0 && !reasons.some((r) => r.kind === 'link')) {
+  // Links that all point to an official domain (e.g. amazon.sa) are not a warning sign by themselves.
+  const allOfficial = urls.length > 0 && urls.every((u) => u.official);
+  if (urls.length > 0 && !allOfficial && !reasons.some((r) => r.kind === 'link')) {
     reasons.push({
       id: 'has-link', kind: 'link', weight: 0.1, evidence: urls.map((u) => u.raw).slice(0, 2),
       title: { ar: 'الرسالة فيها رابط', en: 'Message contains a link' },
@@ -69,7 +71,10 @@ export function analyze(text: string, model: Model = getModel()): Analysis {
     });
   }
 
-  const model_ = predict(model, text);
+  // The classifier learned that "a link" is typical for scams; do not let that count against an official link.
+  let modelText = text;
+  if (allOfficial) for (const u of urls) modelText = modelText.split(u.raw).join(' ');
+  const model_ = predict(model, modelText);
   const nbWeight = Math.max(0, Math.min(0.5, model_.probability - 0.5));
   if (nbWeight > 0.1 && model_.topScamFeatures.length > 0) {
     reasons.push({

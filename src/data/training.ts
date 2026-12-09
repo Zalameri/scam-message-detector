@@ -92,6 +92,12 @@ const ham = [
   'Your package was delivered to the front desk. Have a nice day',
   'The library book you reserved is ready for pickup until Friday',
   'Dinner at our place on Friday? Bring whoever you like',
+  'اجتماع المراجعة اليوم الساعة 3 العصر، اضغط على الرابط للانضمام https://zoom.us/j/123456',
+  'مرحبا، رابط المحاضرة المسجلة على المنصة، اضغطي على الرابط وقت ما تبين',
+  'Join the study group call here: https://meet.google.com/xyz-abcd-efg, starts at 8 pm',
+  'Your order has been delivered. You can see the details in the official store app',
+  'تم تسليم شحنتك بنجاح، شكرا لتسوقك معنا. تفاصيل الطلب في التطبيق',
+  'Click the link to join the meeting, I will be there in 5 minutes',
 ];
 
 export const TRAINING: Example[] = [

@@ -138,3 +138,26 @@ test('held-out messages (not in training): at least 90% classified correctly and
   assert.ok(correct / HOLDOUT.length >= 0.9, `accuracy ${correct}/${HOLDOUT.length}`);
   assert.equal(missed, 0);
 });
+
+test('official links: a meeting link stays safe and a courier link on the real domain is no longer danger', () => {
+  const meet = analyze('مرحبا، اجتماع الفريق غدا الساعة 10 صباحا، اضغط على الرابط للانضمام https://meet.google.com/abc-defg-hij');
+  assert.equal(meet.level, 'safe');
+  assert.ok(!meet.reasons.some((r) => r.id === 'has-link'));
+  const parcel = analyze('Hi, your parcel from Amazon has been delivered. Track at https://amazon.sa/track');
+  // "parcel" alone is a weak hint (score 30, exactly the "suspicious" threshold); before this change it was "danger" (63).
+  assert.notEqual(parcel.level, 'danger');
+  assert.ok(parcel.score <= 30);
+});
+
+test('official links: the domain is checked exactly, so look-alikes and tricks are still flagged', () => {
+  assert.equal(analyzeUrl('https://meet.google.com/x').official, true);
+  assert.equal(analyzeUrl('https://amazon.sa.evil.top/track').official, false);
+  assert.equal(analyzeUrl('https://amazon-delivery.top/track').official, false);
+  assert.equal(analyzeUrl('https://meet.google.com@evil.top/x').official, false);
+  assert.equal(analyzeUrl('http://zoom.us/j/1').official, false); // plain http is still a warning flag
+});
+
+test('official links do not hide a scam: threats and secret requests next to an official link still raise the risk', () => {
+  const a = analyze('URGENT: your account will be suspended. Send the code now. Details: https://absher.sa/help');
+  assert.equal(a.level, 'danger');
+});
