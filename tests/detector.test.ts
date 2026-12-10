@@ -149,6 +149,16 @@ test('official links: a meeting link stays safe and a courier link on the real d
   assert.ok(parcel.score <= 30);
 });
 
+test('a plain "package delivered" notice is safe, but fees, failed deliveries and fake links still raise the risk', () => {
+  const delivered = analyze('تم تسليم طردك من أمازون بنجاح. تتبع الشحنة https://amazon.sa/track/123');
+  assert.equal(delivered.level, 'safe');
+  assert.ok(delivered.reasons.some((r) => r.id === 'parcel-mention'));
+  const fee = analyze('Your parcel could not be delivered. Pay the delivery fee at https://amazon-delivery.top/pay');
+  assert.equal(fee.level, 'danger');
+  const fakeLink = analyze('Your package is waiting, confirm at http://192.168.4.7/track');
+  assert.notEqual(fakeLink.level, 'safe');
+});
+
 test('official links: the domain is checked exactly, so look-alikes and tricks are still flagged', () => {
   assert.equal(analyzeUrl('https://meet.google.com/x').official, true);
   assert.equal(analyzeUrl('https://amazon.sa.evil.top/track').official, false);

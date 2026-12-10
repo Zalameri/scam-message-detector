@@ -39,9 +39,17 @@ export const RULES: Rule[] = [
   },
   {
     id: 'delivery', weight: 0.3,
-    phrases: ['طردك', 'شحنتك', 'رسوم التوصيل', 'رسوم جمركيه', 'تعذر التوصيل', 'تعذر تسليم', 'عنوانك غير مكتمل', 'your package', 'parcel', 'delivery fee', 'customs fee', 'could not be delivered', 'redeliver', 'failed delivery', 'address is incomplete'],
+    phrases: ['رسوم التوصيل', 'رسوم جمركيه', 'تعذر التوصيل', 'تعذر تسليم', 'عنوانك غير مكتمل', 'delivery fee', 'customs fee', 'could not be delivered', 'redeliver', 'failed delivery', 'address is incomplete'],
     title: { ar: 'رسوم شحنة أو توصيل', en: 'Delivery or customs fee' },
     why: { ar: 'رسائل «طردك معلق» مع رابط من أشهر أساليب الاحتيال. افتحي تطبيق شركة الشحن بنفسك.', en: '"Your parcel is on hold" with a link is a very common trick. Open the courier app yourself.' },
+  },
+  {
+    // A plain mention of a parcel is normal ("your package was delivered"); it only adds a little on its own.
+    // Fees, failed deliveries and incomplete addresses are in the stronger 'delivery' rule above.
+    id: 'parcel-mention', weight: 0.15,
+    phrases: ['طردك', 'شحنتك', 'your package', 'your parcel', 'your order has shipped'],
+    title: { ar: 'تذكر طردًا أو شحنة', en: 'Mentions a parcel' },
+    why: { ar: 'رسائل الشحن تُقلَّد كثيرًا؛ إذا وصلك رابط، افتحي تطبيق شركة الشحن بنفسك.', en: 'Parcel messages are often imitated; if a link is included, open the courier app yourself.' },
   },
   {
     id: 'money', weight: 0.3,
