@@ -98,6 +98,9 @@ const ham = [
   'Your order has been delivered. You can see the details in the official store app',
   'تم تسليم شحنتك بنجاح، شكرا لتسوقك معنا. تفاصيل الطلب في التطبيق',
   'Click the link to join the meeting, I will be there in 5 minutes',
+  'تم خصم 85 ريال من بطاقتك مدى المنتهية بـ 4410 لدى مطعم. الرصيد المتاح 1200 ريال',
+  'عملية شراء ببطاقتك الائتمانية المنتهية بـ 7788 بمبلغ 230 ريال لدى متجر إلكتروني. إذا لم تكن أنت اتصل بالرقم الموحد',
+  'Purchase of SAR 150 at Jarir with your card ending 1234. Available balance SAR 2,300',
 ];
 
 export const TRAINING: Example[] = [

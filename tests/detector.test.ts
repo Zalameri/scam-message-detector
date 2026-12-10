@@ -171,3 +171,13 @@ test('official links do not hide a scam: threats and secret requests next to an 
   const a = analyze('URGENT: your account will be suspended. Send the code now. Details: https://absher.sa/help');
   assert.equal(a.level, 'danger');
 });
+
+test('a normal card-purchase notice is safe, while a fake "card suspended, update details" message is still dangerous', () => {
+  // Before: the model saw the word "بطاقتك" (your card), which only appeared in scam examples, and gave 40 = "suspicious".
+  const purchase = analyze('تم خصم 150 ريال من بطاقتك مدى المنتهية بـ 1234 لدى جرير');
+  assert.equal(purchase.level, 'safe');
+  const purchaseEn = analyze('A purchase of SAR 90 was made with your card ending 5566. Available balance SAR 800');
+  assert.equal(purchaseEn.level, 'safe');
+  const fake = analyze('تم تعليق بطاقتك. حدّث بياناتك الآن عبر الرابط http://bank-update.top/card');
+  assert.equal(fake.level, 'danger');
+});

@@ -31,4 +31,5 @@ export const HOLDOUT: { text: string; scam: boolean }[] = [
   { scam: false, text: 'The shipment 88231 is out for delivery today. Track it in the official courier app' },
   { scam: false, text: 'Can you review my pull request when you have time? Thanks' },
   { scam: false, text: 'Dinner reservation confirmed for Friday at 8 pm, table for four' },
+  { scam: false, text: 'تم خصم 150 ريال من بطاقتك مدى المنتهية بـ 1234 لدى جرير' },
 ];
