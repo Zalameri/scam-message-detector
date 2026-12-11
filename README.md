@@ -41,11 +41,15 @@ npm start          # build + serve on http://localhost:8080
 ## Tests
 ```bash
 npm run typecheck  # tsc --noEmit
-npm test           # 25 unit tests (node --test): normalisation, links, rules, classifier, scoring, PWA manifest
+npm test           # 26 unit tests (node --test): normalisation, links, rules, classifier, scoring, PWA manifest, site build
 npm run eval       # held-out accuracy report
 npx playwright install chromium && npm run e2e   # browser test at 390 px: Arabic/English, XSS check, share target, no horizontal scroll
 ```
 CI (`.github/workflows/ci.yml`) runs all of them.
+
+## Live demo (GitHub Pages)
+`.github/workflows/pages.yml` tests, builds and publishes the app (`scripts/build-site.mjs` copies only the files the service worker caches into `_site/`).
+It works once the owner sets *Settings -> Pages -> Source: GitHub Actions* in this repository; until then no demo link exists. This workflow has not run yet, so it is unverified.
 
 ## Install on your phone
 Open the hosted page (see the repository description once it is deployed; this repo does not host it yet) in the browser.
