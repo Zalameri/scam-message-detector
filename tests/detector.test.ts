@@ -181,3 +181,14 @@ test('a normal card-purchase notice is safe, while a fake "card suspended, updat
   const fake = analyze('تم تعليق بطاقتك. حدّث بياناتك الآن عبر الرابط http://bank-update.top/card');
   assert.equal(fake.level, 'danger');
 });
+
+test('"send me the code that reached you by mistake" and guaranteed-profit investment pitches are danger; normal code and bank notices stay safe', () => {
+  const codeTrick = analyze('ارسل لي الرمز اللي وصلك بالغلط ضروري');
+  assert.equal(codeTrick.level, 'danger');
+  const invest = analyze('عزيزي المستثمر، ربح مضمون 300% خلال اسبوع عبر منصة التداول، حول 1000 ريال لتبدأ');
+  assert.equal(invest.level, 'danger');
+  const en = analyze('Hi, I sent you a code by mistake, please send me the code quickly');
+  assert.notEqual(en.level, 'safe');
+  assert.equal(analyze('رمز التحقق الخاص بك هو 482913. لا تشاركه مع أحد').level, 'safe');
+  assert.equal(analyze('هلا، وش رايك نتقابل بعد الصلاة في المجمع؟').level, 'safe');
+});

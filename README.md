@@ -41,7 +41,7 @@ npm start          # build + serve on http://localhost:8080
 ## Tests
 ```bash
 npm run typecheck  # tsc --noEmit
-npm test           # 26 unit tests (node --test): normalisation, links, rules, classifier, scoring, PWA manifest, site build
+npm test           # 27 unit tests (node --test): normalisation, links, rules, classifier, scoring, PWA manifest, site build
 npm run eval       # held-out accuracy report
 npx playwright install chromium && npm run e2e   # browser test at 390 px: Arabic/English, XSS check, share target, no horizontal scroll
 ```

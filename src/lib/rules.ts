@@ -27,7 +27,7 @@ export const RULES: Rule[] = [
   },
   {
     id: 'asks-secrets', weight: 0.5,
-    phrases: ['ارسل رمز', 'ارسل الرمز', 'زودنا برمز', 'زودنا بالرمز', 'ادخل رمز', 'ادخل الرقم السري', 'اكتب رمز', 'تاكيد بياناتك', 'تحديث بياناتك', 'حدث بياناتك', 'تحديث بيانات', 'رقم البطاقه', 'رقم الحساب والرمز', 'send us the code', 'reply with the code', 'send the code', 'enter your card', 'confirm your details', 'update your information', 'verify your identity', 'verify your account', 'card number', 'share your otp', 'your pin'],
+    phrases: ['ارسل رمز', 'ارسل الرمز', 'ارسل لي الرمز', 'الرمز اللي وصلك', 'الرمز الذي وصلك', 'وصلك بالغلط', 'send me the code', 'code by mistake', 'sent to you by mistake', 'زودنا برمز', 'زودنا بالرمز', 'ادخل رمز', 'ادخل الرقم السري', 'اكتب رمز', 'تاكيد بياناتك', 'تحديث بياناتك', 'حدث بياناتك', 'تحديث بيانات', 'رقم البطاقه', 'رقم الحساب والرمز', 'send us the code', 'reply with the code', 'send the code', 'enter your card', 'confirm your details', 'update your information', 'verify your identity', 'verify your account', 'card number', 'share your otp', 'your pin'],
     title: { ar: 'يطلب رمزًا أو بياناتك السرية', en: 'Asks for a code or secret details' },
     why: { ar: 'البنوك وأبشر ما تطلب منك الرمز أو الرقم السري أو بيانات البطاقة أبدًا.', en: 'Banks and government services never ask for your code, PIN or card details.' },
   },
@@ -65,7 +65,7 @@ export const RULES: Rule[] = [
   },
   {
     id: 'easy-money', weight: 0.4,
-    phrases: ['ربح يومي', 'راتب يصل', 'راتب يومي', 'وظيفه من المنزل', 'ضعف المبلغ', 'ارباح مضمونه', 'استثمار مضمون', 'اربح', 'work from home', 'earn $', 'guaranteed returns', 'double your money', 'investment opportunity', 'easy money', 'no experience needed'],
+    phrases: ['ربح يومي', 'راتب يصل', 'راتب يومي', 'وظيفه من المنزل', 'ضعف المبلغ', 'ارباح مضمونه', 'ربح مضمون', 'عوائد مضمونه', 'استثمار مضمون', 'guaranteed profit', 'risk-free profit', 'اربح', 'work from home', 'earn $', 'guaranteed returns', 'double your money', 'investment opportunity', 'easy money', 'no experience needed'],
     title: { ar: 'ربح سهل أو وظيفة مغرية', en: 'Too-good-to-be-true money or job' },
     why: { ar: 'الأرباح المضمونة والوظائف السهلة غالبًا فخ لسحب مالك أو بياناتك.', en: 'Guaranteed profits and effortless jobs are usually traps for your money or data.' },
   },
