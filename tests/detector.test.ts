@@ -203,3 +203,16 @@ test('a "no experience, weekly pay, message us on WhatsApp" job pitch is danger;
   assert.equal(analyze('مرحبا، لأي استفسار عن موعدك تواصل معنا على واتساب خلال ساعات الدوام').level, 'safe');
   assert.equal(analyze('Our clinic is open 9-5. Contact us on WhatsApp to change your appointment.').level, 'safe');
 });
+
+test('fake WhatsApp support, tax-refund card pitch and paid-task job pitch reach danger; real bank and clinic notices stay safe', () => {
+  const support = analyze('مرحبا، انا من فريق دعم واتساب. حسابك سيتم حظره، ارسل لنا رمز التحقق المكون من 6 ارقام');
+  assert.equal(support.level, 'danger');
+  const refund = analyze('تم استلام طلب استرداد مبلغ 1,250 ريال من مصلحة الزكاة والضريبة. لإكمال الاسترداد ادخل بيانات بطاقتك: zatca-refund.icu');
+  assert.equal(refund.level, 'danger');
+  const tasks = analyze('هل تبحث عن عمل؟ نوفر وظائف لتقييم المنتجات بالمنزل 300 ريال لكل مهمة. تواصل معنا عبر تلقرام');
+  assert.notEqual(tasks.level, 'safe');
+  // Controls: ordinary notices must stay safe.
+  assert.equal(analyze('تم خصم 45.00 ريال من بطاقتك مدى المنتهية 1234 لدى كافيه. رصيدك 1200 ريال').level, 'safe');
+  assert.equal(analyze('مرحبا، لتغيير موعدك تواصل معنا عبر واتساب خلال ساعات الدوام').level, 'safe');
+  assert.equal(analyze('رمز التحقق الخاص بك هو 482913. لا تشاركه مع أحد').level, 'safe');
+});
