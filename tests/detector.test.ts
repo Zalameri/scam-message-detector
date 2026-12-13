@@ -192,3 +192,14 @@ test('"send me the code that reached you by mistake" and guaranteed-profit inves
   assert.equal(analyze('رمز التحقق الخاص بك هو 482913. لا تشاركه مع أحد').level, 'safe');
   assert.equal(analyze('هلا، وش رايك نتقابل بعد الصلاة في المجمع؟').level, 'safe');
 });
+
+test('a "no experience, weekly pay, message us on WhatsApp" job pitch is danger; a plain WhatsApp contact notice stays safe', () => {
+  const job = analyze('الأخ الكريم تم اختيارك لوظيفة عن بعد براتب 8000 ريال اسبوعيا بدون خبرة، راسلنا واتساب');
+  assert.equal(job.level, 'danger');
+  assert.ok(job.reasons.some((r) => r.id === 'off-platform'));
+  const jobEn = analyze('Remote job, no experience needed, earn weekly. Message us on WhatsApp to start today');
+  assert.notEqual(jobEn.level, 'safe');
+  // Controls: a business saying how to reach it, and a normal pay mention, must not become warnings.
+  assert.equal(analyze('مرحبا، لأي استفسار عن موعدك تواصل معنا على واتساب خلال ساعات الدوام').level, 'safe');
+  assert.equal(analyze('Our clinic is open 9-5. Contact us on WhatsApp to change your appointment.').level, 'safe');
+});

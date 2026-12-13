@@ -65,7 +65,7 @@ export const RULES: Rule[] = [
   },
   {
     id: 'easy-money', weight: 0.4,
-    phrases: ['ربح يومي', 'راتب يصل', 'راتب يومي', 'وظيفه من المنزل', 'ضعف المبلغ', 'ارباح مضمونه', 'ربح مضمون', 'عوائد مضمونه', 'استثمار مضمون', 'guaranteed profit', 'risk-free profit', 'اربح', 'work from home', 'earn $', 'guaranteed returns', 'double your money', 'investment opportunity', 'easy money', 'no experience needed'],
+    phrases: ['ربح يومي', 'راتب يصل', 'راتب يومي', 'وظيفه من المنزل', 'ضعف المبلغ', 'ارباح مضمونه', 'ربح مضمون', 'عوائد مضمونه', 'استثمار مضمون', 'guaranteed profit', 'risk-free profit', 'اربح', 'work from home', 'earn $', 'guaranteed returns', 'double your money', 'investment opportunity', 'easy money', 'no experience needed', 'بدون خبره', 'بدون مؤهل', 'بدون شهاده', 'راتب اسبوعي', 'اسبوعيا بدون', 'earn weekly', 'no skills needed'],
     title: { ar: 'ربح سهل أو وظيفة مغرية', en: 'Too-good-to-be-true money or job' },
     why: { ar: 'الأرباح المضمونة والوظائف السهلة غالبًا فخ لسحب مالك أو بياناتك.', en: 'Guaranteed profits and effortless jobs are usually traps for your money or data.' },
   },
@@ -74,6 +74,12 @@ export const RULES: Rule[] = [
     phrases: ['اضغط', 'اضغطي', 'اضغط هنا', 'سجل الدخول', 'تحقق الان', 'ادخل على الرابط', 'عبر الرابط', 'click', 'tap the link', 'log in', 'login', 'verify now', 'follow the link', 'visit the link', 'tap here'],
     title: { ar: 'يطلب منك الضغط على رابط', en: 'Tells you to tap a link' },
     why: { ar: 'الضغط على روابط الرسائل هو الطريقة الأكثر شيوعًا لسرقة الحسابات.', en: 'Tapping links in messages is the most common way accounts get stolen.' },
+  },
+  {
+    id: 'off-platform', weight: 0.25,
+    phrases: ['راسلنا واتساب', 'راسلنا على واتساب', 'تواصل معنا على واتساب', 'تواصل معنا واتساب', 'تواصل واتساب', 'راسلنا على تلقرام', 'راسلنا تلقرام', 'تواصل عبر تلقرام', 'message us on whatsapp', 'contact us on whatsapp', 'dm us on telegram', 'message me on telegram', 'text me on whatsapp'],
+    title: { ar: 'يطلب نقل المحادثة إلى واتساب أو تلقرام', en: 'Asks you to move the chat to WhatsApp or Telegram' },
+    why: { ar: 'المحتالون يفضلون محادثة خاصة بعيدًا عن الجهات الرسمية حتى لا يمكن تتبعهم.', en: 'Scammers prefer a private chat away from official channels so they are harder to trace.' },
   },
   {
     id: 'new-number', weight: 0.35,
