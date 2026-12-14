@@ -82,6 +82,28 @@ export const RULES: Rule[] = [
     why: { ar: 'المحتالون يفضلون محادثة خاصة بعيدًا عن الجهات الرسمية حتى لا يمكن تتبعهم.', en: 'Scammers prefer a private chat away from official channels so they are harder to trace.' },
   },
   {
+    // "A purchase of 2,350 SAR was made, tap to cancel": scares you into tapping a link. A real receipt
+    // (e.g. "purchase 45 SAR at a cafe") does not say "if this was not you" followed by a link.
+    id: 'fake-alert', weight: 0.3,
+    phrases: ['اذا لم تكن انت', 'اذا لم تقم بهذه', 'لم تقم بهذه العمليه', 'تم رصد عمليه', 'عمليه غير معتاده', 'عمليه مشبوهه', 'if this was not you', "if this wasn't you", 'if you did not make this', "if you didn't make this", 'unauthorized transaction', 'unauthorised transaction', 'suspicious transaction', 'suspicious login'],
+    title: { ar: 'تنبيه عملية مزعومة', en: 'Fake "unknown transaction" alert' },
+    why: { ar: 'يخوفك بعملية ما سويتيها عشان تضغطين الرابط وتدخلين بياناتك. افتحي تطبيق البنك بنفسك وتأكدي.', en: 'It scares you with a transaction you did not make so you tap the link and type your details. Open your bank app yourself to check.' },
+  },
+  {
+    // "I sent you money by mistake, please send it back": the first transfer is fake or reversed later.
+    id: 'wrong-transfer', weight: 0.45,
+    phrases: ['حولت لك بالغلط', 'حولت لك مبلغ بالغلط', 'حولت لك مبلغ بالخطا', 'حولت لك بالخطا', 'حولت مبلغ بالغلط', 'ارجع المبلغ', 'ترجعه لي', 'رجع المبلغ', 'رجعه لي', 'sent you money by mistake', 'sent you the money by mistake', 'transferred by mistake', 'send it back to', 'please return the money', 'refund it to this account'],
+    title: { ar: '«حولت لك بالغلط، رجّعه لي»', en: '"I sent you money by mistake, send it back"' },
+    why: { ar: 'التحويل الأول يكون مزيفًا أو يُسترجع لاحقًا، وأنتِ اللي تخسرين المبلغ اللي رجعتيه. افحصي رصيدك من التطبيق، لا من رسالة.', en: 'The first transfer is fake or gets reversed later, and you lose the money you send back. Check your balance in your bank app, not from a message.' },
+  },
+  {
+    // Real employers and scholarships do not charge you to be hired or paid.
+    id: 'advance-fee', weight: 0.4,
+    phrases: ['ادفع رسوم', 'ادفعي رسوم', 'رسوم تسجيل', 'رسوم التسجيل', 'رسوم تفعيل', 'رسوم اداريه', 'رسوم الاشتراك', 'رسوم ضمان', 'مبلغ تامين', 'pay a registration fee', 'registration fee', 'activation fee', 'processing fee', 'administration fee', 'pay a deposit', 'refundable deposit', 'security deposit to start'],
+    title: { ar: 'يطلب رسومًا مقدمًا', en: 'Asks you to pay a fee first' },
+    why: { ar: 'الوظيفة أو المنحة الحقيقية ما تطلب منك فلوس قبل ما تبدأين.', en: 'A real job or scholarship never asks you to pay before you start.' },
+  },
+  {
     id: 'new-number', weight: 0.35,
     phrases: ['هذا رقمي الجديد', 'غيرت رقمي', 'جوالي انكسر', 'جوالي ضاع', 'ماما جوالي', 'يمه جوالي', 'this is my new number', 'new number', 'lost my phone', 'hi mum', 'hi mom', 'hi dad'],
     title: { ar: '«أنا قريبك برقم جديد»', en: '"It is me on a new number"' },

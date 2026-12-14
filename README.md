@@ -14,7 +14,7 @@ Screenshots are taken from the running app by `npm run e2e` with `SHOTS=1` (390 
 Three layers, combined into one risk score (0-100):
 
 1. **Rules** (`src/lib/rules.ts`): lists of Arabic and English phrases for common tricks: urgency, account threats,
-   requests for codes or card details, prizes, parcel fees, "it is me on a new number", too-good-to-be-true jobs.
+   requests for codes or card details, prizes, parcel fees, "it is me on a new number", fake "unknown transaction" alerts, "I sent you money by mistake, send it back", fees asked up front, too-good-to-be-true jobs.
    Each rule has a weight and a plain-language explanation.
 2. **Link checks** (`src/lib/urls.ts`): finds links and flags shortened links, IP addresses, `@` tricks, look-alike
    characters (`xn--`), unusual endings (`.top`, `.xyz`...) and links that mention a brand (e.g. Absher, Al Rajhi) but are not on its official domain. A link that points exactly to a known official domain (a brand's own domain, `meet.google.com`, `zoom.us`, `teams.microsoft.com`; hand-written list) is not counted as a warning sign and is hidden from the classifier, but threats or secret requests in the same message still raise the risk.
@@ -26,7 +26,7 @@ A "do not share this code" warning (typical of real one-time-code messages) lowe
 
 ## Honest limits
 - The training and test messages were **written by the author** to imitate common patterns. They are not real SMS. The model is a demonstration, not a production filter.
-- `npm run eval` trains on the 96 examples and scores 31 other hand-written messages (`tests/holdout.ts`). At the time of writing: 31/31 for rules+links+model, 30/31 for Naive Bayes alone. These numbers describe this tiny set only and say nothing about real-world accuracy. The rules were written knowing the kinds of messages in the set.
+- `npm run eval` trains on the 96 examples and scores 36 other hand-written messages (`tests/holdout.ts`). At the time of writing: 36/36 for rules+links+model, 34/36 for Naive Bayes alone. These numbers describe this tiny set only and say nothing about real-world accuracy. The rules were written knowing the kinds of messages in the set.
 - The brand/official-domain list (`BRANDS` in `src/lib/urls.ts`) is short and written by hand; verify it before relying on it.
 - Not financial or legal advice. If you were scammed, contact your bank or the authorities.
 
@@ -41,7 +41,7 @@ npm start          # build + serve on http://localhost:8080
 ## Tests
 ```bash
 npm run typecheck  # tsc --noEmit
-npm test           # 29 unit tests (node --test): normalisation, links, rules, classifier, scoring, PWA manifest, site build
+npm test           # 30 unit tests (node --test): normalisation, links, rules, classifier, scoring, PWA manifest, site build
 npm run eval       # held-out accuracy report
 npx playwright install chromium && npm run e2e   # browser test at 390 px: Arabic/English, XSS check, share target, no horizontal scroll
 ```

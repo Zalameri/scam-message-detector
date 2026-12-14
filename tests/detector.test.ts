@@ -216,3 +216,20 @@ test('fake WhatsApp support, tax-refund card pitch and paid-task job pitch reach
   assert.equal(analyze('مرحبا، لتغيير موعدك تواصل معنا عبر واتساب خلال ساعات الدوام').level, 'safe');
   assert.equal(analyze('رمز التحقق الخاص بك هو 482913. لا تشاركه مع أحد').level, 'safe');
 });
+
+test('fake transaction alert, "sent by mistake" transfer and upfront-fee job reach danger; honest look-alikes stay safe', () => {
+  const alert = analyze('عزيزي العميل، تم رصد عملية شراء بمبلغ 2,350 ريال من حسابك. إذا لم تكن أنت اضغط للإلغاء الفوري http://bit.ly/x9Kq');
+  assert.equal(alert.level, 'danger');
+  assert.ok(alert.reasons.some((r) => r.id === 'fake-alert'));
+  const wrong = analyze('السلام عليكم، حولت لك مبلغ بالغلط ٥٠٠٠ ريال، ممكن ترجعه لي على هذا الحساب SA03 8000 0000 6080 1016 7519');
+  assert.equal(wrong.level, 'danger');
+  assert.ok(wrong.reasons.some((r) => r.id === 'wrong-transfer'));
+  const fee = analyze('مطلوب موظفين استقبال طلبات من المنزل، راتب 9000 ريال، تواصل واتساب 0500000000 وادفع 200 ريال رسوم تسجيل');
+  assert.equal(fee.level, 'danger');
+  assert.ok(fee.reasons.some((r) => r.id === 'advance-fee'));
+  assert.ok(analyze('Congratulations on the job offer! Pay a registration fee of 200 SAR first to start: wa.me/966500000000').level !== 'safe');
+  // Controls: ordinary receipts and notices stay safe.
+  assert.equal(analyze('تم شراء بمبلغ 45.00 ريال من STARBUCKS بطاقة مدى المنتهية 1234').level, 'safe');
+  assert.equal(analyze('Your STC verification code is 482913. Do not share it with anyone.').level, 'safe');
+  assert.equal(analyze('Your Aramex shipment 4412345 is out for delivery today. Track at aramex.com/track').level, 'safe');
+});

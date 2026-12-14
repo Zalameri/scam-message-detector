@@ -32,4 +32,9 @@ export const HOLDOUT: { text: string; scam: boolean }[] = [
   { scam: false, text: 'Can you review my pull request when you have time? Thanks' },
   { scam: false, text: 'Dinner reservation confirmed for Friday at 8 pm, table for four' },
   { scam: false, text: 'تم خصم 150 ريال من بطاقتك مدى المنتهية بـ 1234 لدى جرير' },
+  { scam: true, text: 'تم رصد عملية سحب غير معتادة من حسابك، اذا لم تكن انت الغ العملية الآن: bit.ly/4kPz2' },
+  { scam: true, text: 'Sorry, I sent you money by mistake. Please send it back to this account today' },
+  { scam: true, text: 'Scholarship approved! Pay a small processing fee of 150 SAR to release your grant' },
+  { scam: false, text: 'تم شراء بمبلغ 45.00 ريال من STARBUCKS بطاقة مدى المنتهية 1234' },
+  { scam: false, text: 'Your Aramex shipment 4412345 is out for delivery today. Track at aramex.com/track' },
 ];
